@@ -73,12 +73,10 @@ struct GlassIconButton: View {
         Button(action: action) {
             Image(systemName: systemName)
                 .font(.system(size: 18, weight: .semibold))
-                .frame(width: 46, height: 46)
-                .contentShape(Circle())
         }
-        .buttonStyle(.plain)
-        .background(.ultraThinMaterial, in: Circle())
-        .overlay(Circle().stroke(.white.opacity(0.38), lineWidth: 1))
+        .buttonStyle(.bordered)
+        .buttonBorderShape(.circle)
+        .controlSize(.large)
     }
 }
 
@@ -91,11 +89,11 @@ struct PrimaryGlassButton: View {
         Button(action: action) {
             Label(title, systemImage: systemName)
                 .font(.headline.weight(.bold))
-                .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
                 .frame(height: 52)
-                .background(Color.blue.gradient, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.borderedProminent)
+        .buttonBorderShape(.roundedRectangle(radius: 16))
+        .controlSize(.large)
     }
 }

@@ -3,81 +3,78 @@ import SwiftUI
 struct ContentView: View {
     @EnvironmentObject private var store: RenewListStore
     @State private var selectedTab: AppTab = .overview
-    @State private var showingEditor = false
-    @State private var editingSubscription: Subscription?
+    @State private var editorRoute: SubscriptionEditorRoute?
     @State private var showingMonthPicker = false
 
     var body: some View {
-        ZStack(alignment: .bottom) {
-            AppBackground()
+        NavigationStack {
+            ZStack {
+                AppBackground()
 
-            ScrollViewReader { proxy in
-                ScrollView(showsIndicators: false) {
-                    VStack(spacing: 16) {
-                        Color.clear.frame(height: 0).id("top")
-                        header
-                        SummaryCard()
-
-                        Group {
-                            switch selectedTab {
-                            case .overview:
-                                OverviewView(editingSubscription: $editingSubscription)
-                            case .calendar:
-                                CalendarScreen()
-                            case .insights:
-                                InsightsScreen()
-                            case .settings:
-                                SettingsScreen()
+                TabView(selection: $selectedTab) {
+                    tabPage(.overview) {
+                        OverviewView(
+                            onAdd: {
+                                editorRoute = SubscriptionEditorRoute(subscription: nil)
+                            },
+                            onEdit: { subscription in
+                                editorRoute = SubscriptionEditorRoute(subscription: subscription)
                             }
-                        }
+                        )
+                    }
+
+                    tabPage(.calendar) {
+                        CalendarScreen()
+                    }
+
+                    tabPage(.insights) {
+                        InsightsScreen()
+                    }
+
+                    tabPage(.settings) {
+                        SettingsScreen()
+                    }
+                }
+                .tint(.blue)
+                .background(.clear)
+
+                if showingMonthPicker {
+                    MonthPickerOverlay(isPresented: $showingMonthPicker)
                         .transition(.opacity.combined(with: .move(edge: .bottom)))
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.top, 14)
-                    .padding(.bottom, 110)
-                }
-                .onChange(of: selectedTab) {
-                    withAnimation(.snappy) {
-                        proxy.scrollTo("top", anchor: .top)
-                    }
+                        .zIndex(20)
                 }
             }
-
-            if selectedTab == .overview {
-                Button {
-                    editingSubscription = nil
-                    showingEditor = true
-                } label: {
-                    Image(systemName: "plus")
-                        .font(.system(size: 24, weight: .bold))
-                        .foregroundStyle(.white)
-                        .frame(width: 62, height: 62)
-                        .background(Color.blue.gradient, in: Circle())
-                        .shadow(color: .blue.opacity(0.28), radius: 20, y: 10)
-                }
-                .buttonStyle(.plain)
-                .padding(.trailing, 18)
-                .padding(.bottom, 82)
-                .frame(maxWidth: .infinity, alignment: .trailing)
+            .animation(.snappy, value: showingMonthPicker)
+            .navigationDestination(item: $editorRoute) { route in
+                SubscriptionEditor(subscription: route.subscription)
             }
+        }
+    }
 
-            GlassTabBar(selection: $selectedTab)
+    private func tabPage<Content: View>(_ tab: AppTab, @ViewBuilder content: @escaping () -> Content) -> some View {
+        ScrollViewReader { proxy in
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 16) {
+                    Color.clear.frame(height: 0).id("top")
+                    header
+                    SummaryCard()
+                    content()
+                        .transition(.opacity.combined(with: .move(edge: .bottom)))
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 14)
+                .padding(.bottom, 28)
+            }
+            .onChange(of: selectedTab) {
+                withAnimation(.snappy) {
+                    proxy.scrollTo("top", anchor: .top)
+                }
+            }
         }
-        .sheet(item: $editingSubscription) { subscription in
-            SubscriptionEditor(subscription: subscription)
-                .presentationDetents([.large])
-                .presentationDragIndicator(.visible)
+        .tabItem {
+            Label(tab.rawValue, systemImage: tab.symbolName)
         }
-        .sheet(isPresented: $showingEditor) {
-            SubscriptionEditor(subscription: nil)
-                .presentationDetents([.large])
-                .presentationDragIndicator(.visible)
-        }
-        .sheet(isPresented: $showingMonthPicker) {
-            MonthPickerSheet()
-                .presentationDetents([.medium])
-                .presentationDragIndicator(.visible)
-        }
+        .tag(tab)
     }
 
     private var header: some View {
@@ -91,20 +88,37 @@ struct ContentView: View {
                 Button {
                     showingMonthPicker = true
                 } label: {
-                    HStack(spacing: 5) {
-                        Text(store.selectedMonth.label)
-                            .font(.title2.weight(.black))
-                        Image(systemName: "chevron.down")
-                            .font(.subheadline.weight(.bold))
-                    }
+                    Label(store.selectedMonth.label, systemImage: "chevron.down")
+                        .font(.title3.weight(.black))
+                        .labelStyle(.titleAndIcon)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.bordered)
+                .buttonBorderShape(.capsule)
+                .controlSize(.regular)
             }
 
             Spacer()
 
-            GlassIconButton(systemName: "bell") {}
+            Button {} label: {
+                Image(systemName: "bell")
+            }
+            .buttonStyle(.bordered)
+            .buttonBorderShape(.circle)
+            .controlSize(.large)
         }
+    }
+}
+
+private struct SubscriptionEditorRoute: Identifiable, Hashable {
+    let id = UUID()
+    var subscription: Subscription?
+
+    static func == (lhs: SubscriptionEditorRoute, rhs: SubscriptionEditorRoute) -> Bool {
+        lhs.id == rhs.id
+    }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(id)
     }
 }
 
@@ -152,41 +166,5 @@ private struct SummaryCard: View {
         }
         .padding(16)
         .glassCard()
-    }
-}
-
-private struct GlassTabBar: View {
-    @Binding var selection: AppTab
-
-    var body: some View {
-        HStack(spacing: 8) {
-            ForEach(AppTab.allCases) { tab in
-                Button {
-                    withAnimation(.snappy) {
-                        selection = tab
-                    }
-                } label: {
-                    VStack(spacing: 4) {
-                        Image(systemName: tab.symbolName)
-                            .font(.system(size: 19, weight: .semibold))
-                        Text(tab.rawValue)
-                            .font(.caption2.weight(.bold))
-                    }
-                    .foregroundStyle(selection == tab ? .blue : .secondary)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 58)
-                    .background(selection == tab ? Color.blue.opacity(0.14) : Color.clear, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                }
-                .buttonStyle(.plain)
-            }
-        }
-        .padding(8)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .stroke(.white.opacity(0.32), lineWidth: 1)
-        }
-        .padding(.horizontal, 16)
-        .padding(.bottom, 8)
     }
 }

@@ -29,10 +29,14 @@ enum AppTab: String, CaseIterable, Identifiable {
 
     var symbolName: String {
         switch self {
-        case .overview: "house"
-        case .calendar: "calendar"
-        case .insights: "chart.bar"
-        case .settings: "gearshape"
+        case .overview:
+            return "house"
+        case .calendar:
+            return "calendar"
+        case .insights:
+            return "chart.bar"
+        case .settings:
+            return "gearshape"
         }
     }
 }

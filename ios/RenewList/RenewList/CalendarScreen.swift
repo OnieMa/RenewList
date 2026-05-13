@@ -14,36 +14,41 @@ struct CalendarScreen: View {
                     .foregroundStyle(.secondary)
             }
 
-            ForEach(store.renewalSchedule) { item in
-                HStack(spacing: 12) {
-                    VStack(spacing: 0) {
-                        Text("\(store.selectedMonth.month)月")
-                            .font(.caption2.weight(.black))
-                        Text("\(item.renewalDay)")
-                            .font(.title3.weight(.black))
-                            .monospacedDigit()
+            List {
+                Section {
+                    ForEach(store.renewalSchedule) { item in
+                        HStack(spacing: 12) {
+                            VStack(spacing: 0) {
+                                Text("\(store.selectedMonth.month)月")
+                                    .font(.caption2.weight(.black))
+                                Text("\(item.renewalDay)")
+                                    .font(.title3.weight(.black))
+                                    .monospacedDigit()
+                            }
+                            .foregroundStyle(.blue)
+                            .frame(width: 46, height: 46)
+
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(item.name)
+                                    .font(.headline)
+                                Text(item.isActive ? "\(item.category.rawValue) · \(item.cycle.rawValue)" : "已暂停，不计入本月预算")
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                            }
+
+                            Spacer()
+
+                            Text(RenewListFormatters.yuan(item.monthlyPrice))
+                                .font(.headline.weight(.semibold))
+                                .monospacedDigit()
+                        }
+                        .padding(.vertical, 6)
                     }
-                    .foregroundStyle(.blue)
-                    .frame(width: 54, height: 54)
-                    .background(.blue.opacity(0.14), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(item.name)
-                            .font(.headline.weight(.black))
-                        Text(item.isActive ? "\(item.category.rawValue) · \(item.cycle.rawValue)" : "已暂停，不计入本月预算")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-
-                    Spacer()
-
-                    Text(RenewListFormatters.yuan(item.monthlyPrice))
-                        .font(.headline.weight(.black))
-                        .monospacedDigit()
                 }
-                .padding(12)
-                .glassCard(radius: 18)
             }
+            .scrollDisabled(true)
+            .frame(height: CGFloat(max(store.renewalSchedule.count, 1)) * 78 + 66)
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         }
     }
 }

@@ -25,44 +25,41 @@ struct SubscriptionEditor: View {
     }
 
     var body: some View {
-        NavigationStack {
-            Form {
-                Section("订阅详情") {
-                    TextField("例如 Spotify", text: $name)
-                    TextField("金额", value: $price, format: .number)
-                        .keyboardType(.decimalPad)
-                    Stepper("续费日：\(renewalDay)", value: $renewalDay, in: 1...31)
-                }
+        Form {
+            Section("订阅详情") {
+                TextField("例如 Spotify", text: $name)
+                TextField("金额", value: $price, format: .number)
+                Stepper("续费日：\(renewalDay)", value: $renewalDay, in: 1...31)
+            }
 
-                Section("分类") {
-                    Picker("分类", selection: $category) {
-                        ForEach(SubscriptionCategory.allCases.filter { $0 != .all }) { category in
-                            Text(category.rawValue).tag(category)
-                        }
-                    }
-
-                    Picker("周期", selection: $cycle) {
-                        ForEach(BillingCycle.allCases) { cycle in
-                            Text(cycle.rawValue).tag(cycle)
-                        }
+            Section("分类") {
+                Picker("分类", selection: $category) {
+                    ForEach(SubscriptionCategory.allCases.filter { $0 != .all }) { category in
+                        Text(category.rawValue).tag(category)
                     }
                 }
 
-                Section {
-                    Toggle("自动续费记录启用", isOn: $isActive)
+                Picker("周期", selection: $cycle) {
+                    ForEach(BillingCycle.allCases) { cycle in
+                        Text(cycle.rawValue).tag(cycle)
+                    }
                 }
             }
-            .scrollContentBackground(.hidden)
-            .background(AppBackground())
-            .navigationTitle(originalID == nil ? "添加订阅" : "编辑订阅")
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("保存") { save() }
-                        .fontWeight(.bold)
-                }
+
+            Section {
+                Toggle("自动续费记录启用", isOn: $isActive)
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .background(AppBackground())
+        .navigationTitle(originalID == nil ? "添加订阅" : "编辑订阅")
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button("取消") { dismiss() }
+            }
+            ToolbarItem(placement: .confirmationAction) {
+                Button("保存") { save() }
+                    .fontWeight(.bold)
             }
         }
     }

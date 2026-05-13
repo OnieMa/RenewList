@@ -14,47 +14,24 @@ struct SettingsScreen: View {
                     .foregroundStyle(.secondary)
             }
 
-            VStack(spacing: 0) {
-                SettingValueRow(title: "月度预算", value: RenewListFormatters.yuan(store.budget)) {
-                    store.budget += 20
+            Form {
+                Section {
+                    Button {
+                        store.budget += 20
+                    } label: {
+                        LabeledContent("月度预算", value: RenewListFormatters.yuan(store.budget))
+                    }
+
+                    LabeledContent("续费提醒", value: "提前 3 天")
+                    LabeledContent("默认货币", value: "CNY")
+                    Toggle("深色模式", isOn: $store.darkMode)
                 }
-
-                SettingValueRow(title: "续费提醒", value: "提前 3 天") {}
-                SettingValueRow(title: "默认货币", value: "CNY") {}
-
-                Toggle(isOn: $store.darkMode) {
-                    Text("深色模式")
-                        .font(.headline.weight(.bold))
-                }
-                .toggleStyle(.switch)
-                .padding(.horizontal, 16)
-                .frame(height: 58)
             }
-            .glassCard()
+            .scrollDisabled(true)
+            .frame(height: 258)
+            .scrollContentBackground(.hidden)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         }
-    }
-}
-
-private struct SettingValueRow: View {
-    var title: String
-    var value: String
-    var action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack {
-                Text(title)
-                    .font(.headline.weight(.bold))
-                    .foregroundStyle(.secondary)
-                Spacer()
-                Text(value)
-                    .font(.headline.weight(.black))
-                    .foregroundStyle(.primary)
-                    .monospacedDigit()
-            }
-            .padding(.horizontal, 16)
-            .frame(height: 58)
-        }
-        .buttonStyle(.plain)
     }
 }
